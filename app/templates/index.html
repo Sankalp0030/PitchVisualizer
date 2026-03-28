@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pitch Visualizer</title>
+</head>
+<body>
+    <h1>Pitch Visualizer 🎬</h1>
+
+    <textarea id="text" rows="6" cols="50" placeholder="Paste your story..."></textarea>
+    <br><br>
+
+    <button onclick="generate()">Generate</button>
+    <button onclick="testTone()">Test Tone Analysis</button>
+
+    <pre id="output"></pre>
+    <div id="images"></div>
+
+    <script>
+        async function generate() {
+            const text = document.getElementById("text").value;
+
+            const res = await fetch("/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+
+            const data = await res.json();
+            document.getElementById("output").innerText = JSON.stringify(data, null, 2);
+
+            // Render images for each scene
+            const imagesDiv = document.getElementById("images");
+            imagesDiv.innerHTML = "";
+            if (data.scenes) {
+                data.scenes.forEach(scene => {
+                    if (scene.image) {
+                        const wrapper = document.createElement("div");
+                        wrapper.style = "margin-bottom: 24px;";
+
+                        const caption = document.createElement("div");
+                        caption.innerText = scene.caption || "";
+                        caption.style = "font-weight: bold; margin-bottom: 4px;";
+
+                        const img = document.createElement("img");
+                        img.src = scene.image;
+                        img.alt = scene.caption || "Scene image";
+                        img.style = "max-width: 400px; display: block; margin-bottom: 8px; border: 1px solid #ccc;";
+
+                        wrapper.appendChild(caption);
+                        wrapper.appendChild(img);
+                        imagesDiv.appendChild(wrapper);
+                    }
+                });
+            }
+        }
+
+        async function testTone() {
+            const text = document.getElementById("text").value;
+
+            const res = await fetch("/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+
+            const data = await res.json();
+            alert("Tone Analysis Result:\n" + JSON.stringify(data.tone, null, 2));
+        }
+    </script>
+</body>
+</html>
